@@ -102,32 +102,37 @@ public class MainUnidad1 {
     }
 }
 
+// =========================================================================
+// 1) MINI DIAGRAMA UML (dibujalo en una esquina para enganchar el punto 1.8)
+// =========================================================================
+//
+//                 +--------------------------+
+//                 |   <<abstract>> Figura    |
+//                 +--------------------------+
+//                 | + calcularArea(): double |
+//                 +--------------------------+
+//                              /\
+//                             /__\  (Generalización / Herencia: triángulo vacío)
+//                              |
+//              +---------------+---------------+
+//              |                               |
+// +--------------------------+    +--------------------------+
+// |         Circulo          |    |        Rectangulo        |
+// +--------------------------+    +--------------------------+
+// | - radio: double          |    | - base: double           |
+// |                          |    | - altura: double         |
+// +--------------------------+    +--------------------------+
+// | + setRadio(double)       |    | + Rectangulo(dbl, dbl)   |
+// | + getRadio(): double     |    | + Rectangulo(double)     |
+// | + calcularArea(): double |    | + calcularArea(): double |
+// +--------------------------+    +--------------------------+
+//
+// (Visibilidad UML:  + public  |  - private  |  # protected)
+
 /*
  * =========================================================================
  * GUÍA RÁPIDA PARA EL PIZARRÓN (UNIDAD 1)
  * =========================================================================
- *
- * 1) MINI DIAGRAMA UML (dibujalo en una esquina para enganchar el punto 1.8):
- *
- * +-------------------------+
- * | <<abstract>> Figura |
- * +-------------------------+
- * | + calcularArea(): double|
- * +-------------------------+
- * ▲
- * | (Generalización / Herencia: triángulo vacío)
- * +----------+----------+
- * | |
- * +----------------------+ +-----------------------------+
- * | Circulo | | Rectangulo |
- * +----------------------+ +-----------------------------+
- * | - radio: double | | - base: double |
- * +----------------------+ | - altura: double |
- * | + setRadio(double) | +-----------------------------+
- * | + getRadio(): double | | + calcularArea(): double |
- * | + calcularArea() | +-----------------------------+
- * +----------------------+
- * (Visibilidad UML: + public | - private | # protected)
  *
  * 2) ORDEN PARA EXPONER SIN TRABARTE:
  * Paso 1 -> Dibujá el UML (abstracción + jerarquía "es un").
