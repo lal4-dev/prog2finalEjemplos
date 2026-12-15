@@ -1,100 +1,127 @@
-// =========================================================================
-// UNIDAD 3: Modelo de Delegación (Fuente, Evento, Escuchador), Component vs Container,
-//           LayoutManagers, Listener vs Adapter, Efecto Zombie, Anónima y Lambda.
-// =========================================================================
+import java.awt.*;
+import java.awt.event.*;
 
-import java.awt.*; // Componentes gráficos AWT (Frame, Panel, Button, Layouts)
-import java.awt.event.*; // Clases de Eventos (ActionEvent, WindowEvent) y Listeners/Adapters
-
-// Frame es un CONTAINER (ventana principal con barra de título y botón cerrar).
 public class MainUnidad3 extends Frame {
+  public MainUnidad3() {
+    setLayout(new BorderLayout());
+    TextField txt = new TextField(15);
+    Button btn = new Button("Ver");
+    Label lbl = new Label("...");
 
-    public MainUnidad3() {
-        super("Gestor Simple AWT"); // Llama al constructor de Frame para el título
+    Panel p = new Panel(new FlowLayout());
+    p.add(txt);
+    p.add(btn);
+    add(p, BorderLayout.NORTH);
+    add(lbl, BorderLayout.CENTER);
 
-        // LAYOUT MANAGER: BorderLayout divide el contenedor en 5 zonas
-        // (NORTH, SOUTH, EAST, WEST, CENTER). Es el layout por defecto de Frame.
-        setLayout(new BorderLayout());
+    btn.addActionListener(e -> lbl.setText(txt.getText()));
 
-        // COMPONENTS (controles individuales con los que interactúa el usuario):
-        TextField campo = new TextField(20);
-        Button btnMostrar = new Button("Mostrar"); // FUENTE de ActionEvent
-        Label salida = new Label("Esperando texto...");
+    addWindowListener(new WindowAdapter() {
+      @Override
+      public void windowClosing(WindowEvent e) {
+        dispose();
+        System.exit(0);
+      }
+    });
+    pack();
+    setVisible(true);
+  }
 
-        // Panel es un CONTAINER invisible para agrupar controles con su propio Layout.
-        // FlowLayout (por defecto en Panel) acomoda de izquierda a derecha en fila.
-        Panel panelSuperior = new Panel(new FlowLayout());
-        panelSuperior.add(campo);
-        panelSuperior.add(btnMostrar);
-
-        // Agregamos los componentes/contenedores al Frame indicando la zona:
-        add(panelSuperior, BorderLayout.NORTH);
-        add(salida, BorderLayout.CENTER);
-
-        // MODELO DE DELEGACIÓN - FORMA LAMBDA (Java 8+):
-        // Registramos el escuchador en la fuente con addActionListener().
-        // Funciona con Lambda porque ActionListener tiene UN SOLO método abstracto
-        // (actionPerformed).
-        btnMostrar.addActionListener(e -> {
-            // 'e' es el objeto ActionEvent con información del suceso (ej. e.getSource()).
-            salida.setText("Ingresaste: " + campo.getText());
-        });
-
-        // MODELO DE DELEGACIÓN - CLASE ANÓNIMA + ADAPTER:
-        // Usamos WindowAdapter (clase abstracta) en vez de WindowListener (interfaz)
-        // para NO estar obligados a escribir los 7 métodos vacíos por contrato.
-        addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosing(WindowEvent e) {
-                // EFECTO ZOMBIE EN AWT:
-                // Tocar la "X" no cierra el programa por defecto.
-                dispose(); // Libera los recursos gráficos de esta ventana
-                System.exit(0); // Mata la JVM (sin esto, el proceso sigue vivo en RAM)
-            }
-        });
-
-        pack(); // Ajusta el tamaño de la ventana al tamaño preferido de sus componentes
-        setVisible(true); // Hace visible la ventana
-    }
-
-    public static void main(String[] args) {
-        new MainUnidad3();
-    }
+  public static void main(String[] args) {
+    new MainUnidad3();
+  }
 }
 
 /*
- * Preguntas trampa que te pueden hacer sobre ESTE código
- * ¿Por qué pudiste usar una Lambda en addActionListener, pero en
- * addWindowListener usaste una Clase Anónima con WindowAdapter?
- * 
- * Porque una expresión Lambda solo sirve para interfaces con un único método
- * abstracto (como ActionListener, que solo tiene actionPerformed).
- * WindowListener tiene 7 métodos, así que no se puede escribir como Lambda; por
- * eso se extiende WindowAdapter con una clase anónima.
- * 
- * ¿Por qué campo y salida se pueden usar adentro de la Lambda si son variables
- * locales del constructor?
- * 
- * Porque las clases locales, anónimas y lambdas pueden acceder a variables
- * locales del método siempre que sean final o efectivamente finales (es decir,
- * que no se reasignen con otro = new ...).
- * 
- * Si en vez de usar una Lambda hiciera una clase externa class Manejador
- * implements ActionListener, ¿cómo sabe qué botón se tocó?
- * 
- * Usando e.getSource() sobre el objeto ActionEvent e, que devuelve un Object
- * referenciando a la fuente que disparó el evento (y se castea, ej. (Button)
- * e.getSource()).
- * 
- * ¿Qué tendría que cambiar para pasar esta misma ventana a Swing?
- * 
- * Importar javax.swing.*, usar clases con prefijo J (JFrame, JPanel, JButton,
- * JTextField, JLabel) y agregar los componentes sobre el panel de contenido con
- * getContentPane().add(...). El modelo de eventos (ActionListener,
- * WindowAdapter) es exactamente el mismo.
- * 
- * ¿Qué pasa si en tiempo de ejecución agrego un nuevo Button al panelSuperior?
- * 
- * Hay que llamar a revalidate() y repaint() sobre el contenedor para que
- * recalcule el layout y redibuje la pantalla.
- */
+===============================================================================
+UNIDAD 3 — EXPLICACIÓN PASO A PASO Y TEORÍA CONECTADA
+===============================================================================
+
+1) import java.awt.*; / import java.awt.event.*;
+   - java.awt: componentes gráficos originales (dependen del SO) y Layouts.
+   - java.awt.event: clases de eventos (AWTEvent -> ActionEvent, WindowEvent),
+     interfaces Listener y clases abstractas Adapter.
+
+2) public class App extends Frame
+   - COMPONENT vs. CONTAINER:
+     * Component: control individual con el que interactúa el usuario
+       (TextField, Button, Label).
+     * Container: tipo especial de Component (hereda de él) capaz de agrupar y
+       contener otros componentes o contenedores (Frame, Panel, Dialog).
+   - Frame es la ventana principal (con barra de título y botón de cerrar).
+
+3) Layouts y armado de la ventana
+   - setLayout(new BorderLayout()): asigna un LayoutManager para no ubicar
+     componentes píxel por píxel con setLayout(null) (que rompe portabilidad).
+     * BorderLayout divide en 5 zonas (NORTH, SOUTH, EAST, WEST, CENTER). Es el
+       layout por defecto de Frame y Dialog.
+   - Panel p = new Panel(new FlowLayout()): Panel es un Container invisible que
+     agrupa controles. FlowLayout (por defecto en Panel) acomoda en fila de
+     izquierda a derecha.
+   - Otros layouts: GridLayout (grilla n x m) y CardLayout (tarjetas apiladas).
+
+4) btn.addActionListener(e -> lbl.setText(txt.getText()));
+   - MODELO DE DELEGACIÓN (3 actores):
+     1. Fuente (Source): btn (detecta el clic y avisa a los oyentes).
+     2. Objeto Evento (EventObject): 'e' (ActionEvent creado en ejecución con
+        los datos del suceso; tiene e.getSource()).
+     3. Escuchador (Listener): la expresión Lambda registrada con addActionListener.
+   - Se puede usar EXPRESIÓN LAMBDA (Java 8+) porque ActionListener es una
+     interfaz con UN SOLO método abstracto: actionPerformed(ActionEvent e).
+
+5) addWindowListener(new WindowAdapter() { ... });
+   - CLASE INTERNA ANÓNIMA + ADAPTER:
+     * Anónima: sin nombre, se define e instancia en la misma expresión con new.
+     * WindowAdapter (clase abstracta) vs. WindowListener (interfaz):
+       WindowListener tiene 7 métodos y te obligaría a escribir 6 vacíos.
+       WindowAdapter ya los implementa vacíos para que solo sobreescribas
+       windowClosing(WindowEvent e).
+   - EFECTO ZOMBIE EN AWT: tocar la "X" no cierra el programa por defecto.
+     * dispose(): libera los recursos gráficos de ESA ventana, pero la JVM
+       sigue viva en RAM.
+     * System.exit(0): termina el proceso de la JVM.
+
+6) pack(); setVisible(true); y main
+   - pack() ajusta el tamaño de la ventana al mínimo necesario para sus
+     componentes; setVisible(true) la muestra y deja corriendo el bucle de
+     eventos (main loop + cola de eventos), pasando de flujo secuencial a
+     dirigido por eventos.
+
+7) LAS 5 FORMAS DE IMPLEMENTAR MANEJADORES (por si te las enumeran)
+   1. Clase externa (usa e.getSource() casteado).
+   2. Clase interna miembro o static.
+   3. Clase interna local (dentro de un método/constructor).
+   4. Clase interna anónima (como en addWindowListener acá).
+   5. Expresión Lambda (como en addActionListener acá).
+
+===============================================================================
+PREGUNTAS TRAMPA DE TRIBUNAL (UNIDAD 3)
+===============================================================================
+- ¿Por qué usaste Lambda en el botón, pero Clase Anónima + Adapter en el cierre?
+  Porque Lambda solo funciona con interfaces de UN único método abstracto
+  (ActionListener). WindowListener tiene 7 métodos, no admite Lambda, por eso
+  se extiende WindowAdapter.
+
+- ¿Por qué existen solo 7 clases Adapter (y no existe ActionAdapter)?
+  Porque solo hay Adapter para los Listeners con más de un método:
+  WindowAdapter, MouseAdapter, MouseMotionAdapter, KeyAdapter, FocusAdapter,
+  ComponentAdapter y ContainerAdapter.
+
+- ¿Por qué 'txt' y 'lbl' se pueden usar dentro de la Lambda si son variables
+  locales del constructor?
+  Porque las clases locales, anónimas y lambdas pueden acceder a variables
+  locales siempre que sean 'final' o efectivamente finales (no se reasignen).
+
+- Si el manejador fuera una clase externa, ¿cómo sabe qué botón se apretó?
+  Con e.getSource(), que devuelve un Object con la referencia a la fuente, y
+  casteándolo: Button b = (Button) e.getSource();.
+
+- ¿Qué cambio para pasar esta app a Swing?
+  Importar javax.swing.*, usar prefijo J (JFrame, JPanel, JButton, JTextField,
+  JLabel) y agregar controles sobre getContentPane().add(...). El modelo de
+  eventos (java.awt.event) es exactamente el mismo.
+
+- ¿Qué hago si agrego un botón nuevo en tiempo de ejecución?
+  Llamar a revalidate() y repaint() sobre el contenedor para recalcular el
+  layout y redibujar la interfaz.
+*/

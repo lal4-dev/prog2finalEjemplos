@@ -1,108 +1,107 @@
-{- =========================================================================
-   UNIDAD 4 (VERSIÓN PIZARRÓN):
-   Funciones de Orden Superior, Polimorfismo Paramétrico, Recursividad,
-   Pattern Matching, Patrón Subrayado (_), Currificación, Aplicación Parcial,
-   Secciones, Composición y Lazy Evaluation.
-   ========================================================================= -}
-
--- 1. ORDEN SUPERIOR + POLIMORFISMO PARAMÉTRICO + CURRIFICACIÓN + PATTERN MATCHING
---    '->' asocia a la derecha: equivale a (a -> b) -> ([a] -> [b])
-
 miMap :: (a -> b) -> [a] -> [b]
-miMap _ []     = []                 -- Caso base: '_' ignora 'f' (patrón subrayado)
-miMap f (x:xs) = f x : miMap f xs   -- Caso recursivo: ':' construye la nueva lista
-
-
--- 2. APLICACIÓN PARCIAL + SECCIÓN DE OPERADOR
---    (*2) equivale a (\x -> x * 2). Al pasar solo 1 argumento a miMap,
---    devuelve una NUEVA FUNCIÓN de tipo [Int] -> [Int].
+miMap _ []     = []
+miMap f (x:xs) = f x : miMap f xs
 
 dobles :: [Int] -> [Int]
 dobles = miMap (*2)
 
+esParLen :: [a] -> Bool
+esParLen = even . length
 
--- 3. COMPOSICIÓN DE FUNCIONES (.)
---    (.) :: (b -> c) -> (a -> b) -> a -> c
---    Se lee y ejecuta de derecha a izquierda: (even . length) xs = even (length xs).
-
-tieneLongitudPar :: [a] -> Bool
-tieneLongitudPar = even . length
-
-
--- 4. EVALUACIÓN PEREZOSA (Lazy Evaluation) con estructura infinita
---    En un lenguaje ansioso (Java/C) intentar construir [1..] colapsaría la memoria.
-
-naturales :: [Int]
-naturales = [1..]
-
-
--- SOLO PARA PROBAR EN NAVEGADOR / runghc MainUnidad4.hs
--- (En el pizarrón NO escribas main = do; solo anotá las pruebas de GHCi abajo)
-
+-- Solo para ejecutar en PC (runghc Unidad4.hs). NO escribir 'main' en pizarrón:
 main :: IO ()
 main = do
-    print (miMap (*2) [1, 2, 3])     -- [2,4,6]
-    print (dobles [10, 20, 30])      -- [20,40,60]
-    print (tieneLongitudPar "Hola")  -- True (String es [Char], longitud 4)
-    print (take 5 naturales)         -- [1,2,3,4,5] (Lazy: solo calcula 5)
-    print (take 5 (dobles naturales))-- [2,4,6,8,10] (Lazy: miMap sobre lista infinita!)
+    print (miMap (*2) [1,2,3])
+    print (take 5 (dobles [1..]))
+    print (esParLen "Hola")
 
+{-
+===============================================================================
+UNIDAD 4 — EXPLICACIÓN PASO A PASO Y TEORÍA CONECTADA
+===============================================================================
 
-{- =========================================================================
-   GUÍA RÁPIDA Y PREGUNTAS TRAMPA DE TRIBUNAL (UNIDAD 4)
-   =========================================================================
+1) PILARES DE HASKELL Y PARADIGMA FUNCIONAL
+   - Declarativo (dice QUÉ resultado buscar, no el cómo paso a paso).
+   - Funcional PURO (sin variables mutables, sin bucles -> usa recursividad,
+     sin efectos laterales -> cumple TRANSPARENCIA REFERENCIAL).
+   - No estricto / Perezoso (Lazy Evaluation).
+   - Fuertemente y estáticamente tipado (con inferencia de tipos).
 
-   ORDEN PARA ESCRIBIR EN EL PIZARRÓN (solo las 4 funciones, ~10 líneas):
-     1) miMap     -> Orden superior, polimorfismo paramétrico, recursividad,
-                     pattern matching ([], (x:xs), _), currificación.
-     2) dobles    -> Aplicación parcial + sección (*2).
-     3) tieneLongitudPar -> Composición (.) + String = [Char].
-     4) naturales -> Lazy evaluation con take 5 naturales y take 5 (dobles naturales).
+2) miMap :: (a -> b) -> [a] -> [b]
+   miMap _ []     = []
+   miMap f (x:xs) = f x : miMap f xs
+   - FUNCIÓN DE ORDEN SUPERIOR: recibe una función (a -> b) como parámetro y
+     (por currificación) puede devolver una nueva función o un valor.
+   - POLIMORFISMO PARAMÉTRICO: 'a' y 'b' son variables de tipo (minúscula);
+     opera sobre listas de cualquier tipo (las listas son homogéneas).
+   - CURRIFICACIÓN (Currying): en Haskell toda función recibe UN solo argumento.
+     Como '->' asocia a la derecha, la firma real es (a -> b) -> ([a] -> [b]).
+   - PATTERN MATCHING + RECURSIVIDAD (se evalúa de arriba hacia abajo):
+     * Caso base: '[]' (lista vacía). '_' es el PATRÓN SUBRAYADO (comodín):
+       unifica con cualquier función sin guardarla porque no se usa.
+     * Caso recursivo: '(x:xs)' desarma la lista en cabeza 'x' y cola 'xs';
+       aplica 'f x' y con el constructor infijo '(:)' lo pega adelante de la
+       llamada recursiva.
 
-   PREGUNTAS TRAMPA QUE TE PUEDEN HACER SOBRE ESTE CÓDIGO:
+3) dobles :: [Int] -> [Int]
+   dobles = miMap (*2)
+   - APLICACIÓN PARCIAL: pasamos solo 1 argumento a miMap y obtenemos una
+     NUEVA FUNCIÓN de tipo [Int] -> [Int] a la espera de una lista.
+   - SECCIÓN DE OPERADOR: (*2) fija un operando del operador infijo (*),
+     equivale a la expresión lambda (\x -> x * 2).
 
-   1) Haceme la traza paso a paso de: miMap (*2) [1, 2, 3]
-      Recordá que [1, 2, 3] equivale a 1 : (2 : (3 : [])).
-      miMap (*2) (1 : [2, 3])
-      -> (*2) 1 : miMap (*2) [2, 3]
-      -> 2 : ((*2) 2 : miMap (*2) [3])
-      -> 2 : (4 : ((*2) 3 : miMap (*2) []))
-      -> 2 : (4 : (6 : []))
-      -> [2, 4, 6]
+4) esParLen :: [a] -> Bool
+   esParLen = even . length
+   - COMPOSICIÓN DE FUNCIONES (.): operador de orden superior con firma
+     (.) :: (b -> c) -> (a -> b) -> a -> c (infixr 9).
+   - Se lee y ejecuta de derecha a izquierda: (even . length) xs = even (length xs).
+   - Restricción: el tipo de salida de length (Int) debe coincidir exactamente
+     con el tipo de entrada de even (Int -> Bool).
 
-   2) ¿Por qué miMap también "devuelve una función"?
-      Por currificación: en Haskell toda función toma un único argumento.
-      Como '->' asocia a la derecha, miMap :: (a -> b) -> ([a] -> [b]).
-      Si le paso solo (*2) (aplicación parcial, en dobles = miMap (*2)),
-      devuelve una función [Int] -> [Int] que queda esperando la lista.
+5) PRUEBAS DE EVALUACIÓN EN PIZARRÓN (GHCi)
+   - Traza obligatoria de: miMap (*2) [1,2,3]
+     (Aclarar que [1,2,3] es internamente 1 : (2 : (3 : [])))
+       miMap (*2) (1 : [2,3])
+       = (*2) 1 : miMap (*2) [2,3]
+       = 2 : ((*2) 2 : miMap (*2) [3])
+       = 2 : (4 : ((*2) 3 : miMap (*2) []))
+       = 2 : (4 : (6 : []))
+       = [2,4,6]
+   - EVALUACIÓN PEREZOSA (Lazy Evaluation): take 5 (dobles [1..])
+     * [1..] es una lista infinita. En evaluación ansiosa (Java/C) colapsaría
+       la memoria antes de llamar a take.
+     * En Haskell (perezosa), solo evalúa bajo demanda los 5 elementos que pide
+       take y devuelve [2,4,6,8,10].
 
-   3) ¿Por qué pusiste '_' en miMap _ [] = []?
-      Es el patrón subrayado (comodín): unifica con cualquier función que
-      le pasen, sin ligarla a una variable porque en el caso base no se usa.
+===============================================================================
+PREGUNTAS TRAMPA DE TRIBUNAL (UNIDAD 4)
+===============================================================================
+- ¿Por qué miMap cumple con "recibe una función y devuelve una función o un valor"?
+  Por currificación: miMap :: (a -> b) -> ([a] -> [b]). Con 1 argumento
+  (dobles = miMap (*2)) devuelve una FUNCIÓN; con los 2 argumentos
+  (miMap (*2) [1,2,3]) devuelve un VALOR ([2,4,6]).
 
-   4) ¿Por qué funciona tieneLongitudPar "Hola" si recibe [a] y "Hola" es String?
-      Porque en Haskell String es un sinónimo de [Char], así que la variable
-      de tipo 'a' se instancia como Char.
+- ¿Por qué funciona esParLen "Hola" si espera [a] y "Hola" es String?
+  Porque en Haskell String es un sinónimo de [Char] ("Hola" == ['H','o','l','a']),
+  así que la variable de tipo 'a' se instancia como Char.
 
-   5) ¿Por qué (*2) da lo mismo que (2*), pero (^2) NO da lo mismo que (2^)?
-      Porque (*) es conmutativo, pero (^) no:
-      (^2) equivale a (\x -> x ^ 2)  |  (2^) equivale a (\x -> 2 ^ x).
+- ¿Por qué (*2) es igual a (2*), pero (^2) NO es igual a (2^)?
+  Porque (*) es conmutativo y (^) no: (^2) es (\x -> x ^ 2), mientras que
+  (2^) es (\x -> 2 ^ x).
 
-   6) ¿Qué significa que miMap cumpla transparencia referencial?
-      Que es una función pura sin efectos secundarios: miMap (*2) [1,2,3]
-      siempre da [2,4,6] y podés reemplazar la expresión por su valor en
-      cualquier parte del programa sin alterar nada.
+- ¿Qué significa que miMap cumpla transparencia referencial?
+  Que es una función pura sin efectos secundarios: miMap (*2) [1,2,3] siempre
+  devuelve [2,4,6] y podés reemplazar esa expresión por su resultado en
+  cualquier lugar del programa sin alterar nada.
 
-   7) ¿Qué otro polimorfismo existe en Haskell además del paramétrico?
-      El polimorfismo por clases de tipos (ad-hoc / sobrecarga): restringe
-      la variable de tipo a una clase como Eq, Ord o Num.
-      Ej.: cambiar dobles :: [Int] -> [Int] por dobles :: Num a => [a] -> [a]
-      permite usarla con Int, Integer, Float y Double.
+- ¿Qué otro polimorfismo existe además del paramétrico?
+  Polimorfismo por clases de tipos (ad-hoc / sobrecarga), que restringe con
+  '=>' a clases como Eq, Ord o Num (ej. dobles :: Num a => [a] -> [a]).
 
-   8) Si te piden GUARDAS en el pizarrón, escribí miFilter (4 líneas):
-      miFilter :: (a -> Bool) -> [a] -> [a]
-      miFilter _ [] = []
-      miFilter p (x:xs)
-        | p x       = x : miFilter p xs
-        | otherwise = miFilter p xs
-   ========================================================================= -}
+- ¿Y si te piden GUARDAS en el pizarrón? (4 líneas de respaldo)
+  miFilter :: (a -> Bool) -> [a] -> [a]
+  miFilter _ [] = []
+  miFilter p (x:xs)
+      | p x       = x : miFilter p xs
+      | otherwise = miFilter p xs
+-}

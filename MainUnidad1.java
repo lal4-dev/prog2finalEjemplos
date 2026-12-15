@@ -1,170 +1,131 @@
-// =========================================================================
-// UNIDAD 1 (VERSIÓN PIZARRÓN):
-// Abstracción, Encapsulación, Ocultamiento, Clase/Objeto (Estado,
-// Comportamiento, Identidad), Herencia, Polimorfismo Estático y Dinámico, UML.
-// =========================================================================
-
-// 1. ABSTRACCIÓN (molde general: solo lo esencial de cualquier figura)
 abstract class Figura {
-    public abstract double calcularArea();
+  public abstract double area();
 }
 
-// 2. HERENCIA ("es un": Circulo ES UNA Figura)
 class Circulo extends Figura {
-    // ENCAPSULACIÓN (dato + métodos juntos) + OCULTAMIENTO (private)
-    private double radio;
+  private double r;
 
-    public Circulo(double radio) {
-        // Protege invariante: no permite radios negativos ni cero
-        this.radio = (radio > 0) ? radio : 1.0;
-    }
+  Circulo(double r) {
+    this.r = (r > 0) ? r : 1;
+  }
 
-    // Interfaz pública controlada: valida antes de modificar el estado
-    public void setRadio(double nuevoRadio) {
-        if (nuevoRadio > 0) {
-            this.radio = nuevoRadio;
-        }
-    }
-
-    public double getRadio() {
-        return this.radio;
-    }
-
-    // POLIMORFISMO DINÁMICO (Sobreescritura / Overriding) -> Late binding
-    @Override
-    public double calcularArea() {
-        return Math.PI * this.radio * this.radio;
-    }
+  @Override
+  public double area() {
+    return Math.PI * r * r;
+  }
 }
 
-class Rectangulo extends Figura {
-    private double base;
-    private double altura;
+class Rect extends Figura {
+  private double b, h;
 
-    // POLIMORFISMO ESTÁTICO (Sobrecarga / Overloading de constructores)
-    // Se resuelve en TIEMPO DE COMPILACIÓN (Early binding)
-    public Rectangulo(double base, double altura) {
-        this.base = (base > 0) ? base : 1.0;
-        this.altura = (altura > 0) ? altura : 1.0;
-    }
+  Rect(double b, double h) {
+    this.b = b;
+    this.h = h;
+  }
 
-    // Sobrecarga para crear un cuadrado con 1 solo parámetro
-    public Rectangulo(double lado) {
-        this(lado, lado); // Reutiliza el constructor de 2 parámetros
-    }
+  Rect(double l) {
+    this(l, l);
+  }
 
-    @Override
-    public double calcularArea() {
-        return this.base * this.altura;
-    }
+  @Override
+  public double area() {
+    return b * h;
+  }
 }
 
-// En el pizarrón y en compiladores online usar siempre PascalCase: Main.
-// (Si lo compilás local con javac en unidad1.java, sacale 'public' o renombrá a
-// Main.java)
 public class MainUnidad1 {
-
-    // MÉTODO POLIMÓRFICO: recibe el tipo superclase y confía en el enlace dinámico
-    public static void imprimirArea(Figura f) {
-        System.out.println("Área: " + f.calcularArea());
-    }
-
-    public static void main(String[] args) {
-        // ASIGNACIÓN POLIMÓRFICA:
-        // Tipo estático: Figura | Tipo dinámico: Circulo (distintos -> SÍ es
-        // polimórfica)
-        Figura f1 = new Circulo(5);
-
-        // Tipo estático: Figura | Tipo dinámico: Rectangulo (distintos -> SÍ es
-        // polimórfica)
-        Figura f2 = new Rectangulo(4, 3);
-
-        // Tipo estático: Rectangulo | Tipo dinámico: Rectangulo (coinciden -> NO es
-        // polimórfica)
-        Rectangulo r = new Rectangulo(4); // Usa constructor sobrecargado (polimorfismo estático)
-
-        // ENLACE DINÁMICO: en ejecución la JVM mira el objeto real en memoria
-        imprimirArea(f1); // Circulo.calcularArea() -> 78.53...
-        imprimirArea(f2); // Rectangulo.calcularArea() -> 12.0
-        imprimirArea(r); // Rectangulo.calcularArea() -> 16.0
-
-        // ESTADO, COMPORTAMIENTO E IDENTIDAD:
-        Circulo c1 = new Circulo(5);
-        Circulo c2 = new Circulo(5);
-
-        // Mismo estado inicial (radio 5), distinta identidad (2 referencias en RAM)
-        System.out.println("¿Mismo objeto en RAM?: " + (c1 == c2)); // false
-
-        // Ocultamiento + cambio de estado independiente:
-        c1.setRadio(-50); // Ignorado: el ocultamiento protege el invariante
-        c1.setRadio(10); // Cambia el estado de c1; c2 sigue intacto en 5
-        System.out.println("c1=" + c1.getRadio() + " | c2=" + c2.getRadio()); // c1=10.0 | c2=5.0
-    }
+  public static void main(String[] args) {
+    Figura f = new Circulo(5);
+    Rect r = new Rect(4);
+    System.out.println(f.area());
+    System.out.println(r.area());
+  }
 }
-
-/*-
-=========================================================================
-1) MINI DIAGRAMA UML (dibujalo en una esquina para enganchar el punto 1.8)
-=========================================================================
-
-                +--------------------------+
-                |   <<abstract>> Figura    |
-                +--------------------------+
-                | + calcularArea(): double |
-                +--------------------------+
-                             /\
-                            /__\  (Generalización / Herencia: triángulo vacío)
-                             |
-             +---------------+---------------+
-             |                               |
-+--------------------------+    +--------------------------+
-|         Circulo          |    |        Rectangulo        |
-+--------------------------+    +--------------------------+
-| - radio: double          |    | - base: double           |
-|                          |    | - altura: double         |
-+--------------------------+    +--------------------------+
-| + setRadio(double)       |    | + Rectangulo(dbl, dbl)   |
-| + getRadio(): double     |    | + Rectangulo(double)     |
-| + calcularArea(): double |    | + calcularArea(): double |
-+--------------------------+    +--------------------------+
-
-(Visibilidad UML:  + public  |  - private  |  # protected)
-*/
 
 /*
- * =========================================================================
- * GUÍA RÁPIDA PARA EL PIZARRÓN (UNIDAD 1)
- * =========================================================================
- *
- * 2) ORDEN PARA EXPONER SIN TRABARTE:
- * Paso 1 -> Dibujá el UML (abstracción + jerarquía "es un").
- * Paso 2 -> Escribí Figura y Circulo (encapsulación + ocultamiento con
- * private/setRadio).
- * Paso 3 -> Escribí Rectangulo (sobrecarga = polimorfismo estático).
- * Paso 4 -> Escribí Main (variable/asignación/método polimórfico, enlace
- * dinámico,
- * y el cierre con c1 vs c2 para estado e identidad).
- *
- * 3) PREGUNTAS TRAMPA DE TRIBUNAL:
- * - ¿Puedo escribir f1.getRadio() en el main?
- * NO, error de compilación. Aunque en memoria f1 es un Circulo, su tipo
- * estático es Figura y el compilador solo acepta métodos de Figura.
- * (Habría que castear: ((Circulo) f1).getRadio()).
- *
- * - ¿Puedo hacer Figura f = new Figura();?
- * NO, porque Figura es abstracta y no se puede instanciar con new.
- *
- * - ¿Por qué Rectangulo r = new Rectangulo(4); NO es asignación polimórfica?
- * Porque su tipo estático y su tipo dinámico coinciden (Rectangulo).
- *
- * - ¿Diferencia entre sobrecarga y sobreescritura en este código?
- * Sobrecarga (estático, compilación): los dos constructores de Rectangulo
- * (mismo nombre, distinta cantidad de parámetros).
- * Sobreescritura (dinámico, ejecución): calcularArea() redefinido con
- * 
- * @Override en Circulo y Rectangulo con la misma firma.
- *
- * - ¿Por qué c1 == c2 da false si los dos tienen radio 5?
- * Porque == compara referencias en memoria (identidad), no el estado.
- * Para comparar estado lógico hay que sobreescribir equals().
- */
+===============================================================================
+UNIDAD 1 — EXPLICACIÓN PASO A PASO Y TEORÍA CONECTADA
+===============================================================================
+
+1) abstract class Figura { public abstract double area(); }
+  - ABSTRACCIÓN: De una figura real descartamos detalles irrelevantes (color,
+    posición, borde) y nos quedamos solo con lo esencial para el problema:
+    saber calcular su área.
+  - Es 'abstract' porque no existe una fórmula para una "figura genérica".
+    Al tener un método abstracto, la clase DEBE ser abstracta y NO se puede
+    instanciar con 'new Figura()'. Obliga por contrato a sus subclases a
+    implementar area().
+
+2) class Circulo extends Figura
+  - HERENCIA ("es una"): Circulo ES UNA Figura. Permite jerarquizar,
+    reutilizar código y habilitar polimorfismo. En Java la herencia de clases
+    es SIMPLE (una clase solo puede hacer 'extends' de una superclase).
+  - ENCAPSULACIÓN vs. OCULTAMIENTO:
+     * Encapsulación: agrupa en una misma unidad (la clase Circulo) el dato (r)
+       y el comportamiento que opera sobre él (area()).
+     * Ocultamiento: declara 'private double r' para impedir acceso directo
+       desde afuera (nadie puede hacer c.r = -50). En el constructor valida
+       (r > 0) ? r : 1 para proteger el estado interno (invariante de negocio).
+   - POLIMORFISMO DINÁMICO (Sobreescritura / Overriding):
+     * '@Override public double area()' redefine el método heredado manteniendo
+       la misma firma. Se resuelve en TIEMPO DE EJECUCIÓN (Late binding / Enlace
+       dinámico).
+
+3) class Rect extends Figura
+   - POLIMORFISMO ESTÁTICO (Sobrecarga / Overloading):
+     * Tiene dos constructores con el MISMO nombre 'Rect', pero distinta
+       cantidad de parámetros: Rect(b, h) y Rect(l).
+     * Se resuelve en TIEMPO DE COMPILACIÓN (Early binding).
+     * 'this(l, l);' llama al otro constructor de la misma clase (debe ir en la
+       primera línea) para crear un cuadrado sin repetir código.
+
+4) En el main (Memoria, Polimorfismo, Estado e Identidad)
+   - Figura f = new Circulo(5);
+     * Declaración + Instanciación ('new' reserva RAM, corre constructor y
+       devuelve la dirección de memoria).
+     * Variable y Asignación POLIMÓRFICA:
+       - Tipo Estático: Figura (define qué métodos acepta el compilador).
+       - Tipo Dinámico: Circulo (objeto real en RAM; define qué código corre).
+   - Rect r = new Rect(4);
+     * NO es asignación polimórfica porque tipo estático y dinámico coinciden
+       (ambos son Rect). El compilador elige el constructor de 1 parámetro.
+   - f.area();
+     * ENLACE DINÁMICO: el compilador verifica que Figura tenga area(), pero en
+       ejecución la JVM mira el objeto real en RAM (Circulo) y corre PI * r * r.
+
+5) EXTRAS DE UNIDAD 1 PARA DECIR DE PALABRA (sin escribirlos salvo que pidan)
+   - Estado vs. Identidad: si hago Circulo c1 = new Circulo(5) y Circulo c2 =
+     new Circulo(5), tienen el mismo ESTADO (r = 5), pero distinta IDENTIDAD
+     (dos referencias en RAM). Por eso (c1 == c2) da FALSE.
+   - Modularidad: Alta cohesión (cada clase tiene una responsabilidad clara) y
+     Bajo acoplamiento (dependen lo mínimo entre sí).
+   - UML (dibujar en una esquina si te piden 1.8):
+     * Rectángulo de 3 compartimentos: Nombre | Atributos | Métodos (+ - #).
+       (En Figura el compartimento del medio va vacío).
+     * Herencia: flecha continua con triángulo vacío hacia Figura.
+     * Si piden Asociación UML a Java:
+       Persona 1 -- * Perro  ==>  Persona tiene ArrayList<Perro>; Perro tiene Persona.
+
+===============================================================================
+PREGUNTAS TRAMPA DE TRIBUNAL (UNIDAD 1)
+===============================================================================
+- ¿Puedo agregar getRadio() en Circulo y llamar f.getRadio() en el main?
+  NO, error de compilación. El tipo estático de 'f' es Figura, y Figura no
+  declara getRadio(). Habría que castear: ((Circulo) f).getRadio().
+
+- ¿Puedo hacer Figura f = new Figura();?
+  NO, una clase abstracta no se puede instanciar con new.
+
+- ¿Por qué Rect r = new Rect(4); NO es asignación polimórfica?
+  Porque su tipo estático y su tipo dinámico coinciden (Rect).
+
+- ¿Diferencia entre sobrecarga y sobreescritura en este código?
+  Sobrecarga = polimorfismo estático (compilación), los dos constructores de
+  Rect con distinta firma. Sobreescritura = polimorfismo dinámico (ejecución),
+  area() redefinido con @Override en Circulo y Rect con la misma firma.
+
+- ¿Diferencia entre encapsulamiento y ocultamiento?
+  Encapsulamiento = empaquetar atributos y métodos juntos en la clase.
+  Ocultamiento = restringir el acceso directo (private) exponiendo solo una
+  interfaz controlada para que nadie corrompa el estado interno.
+*/
