@@ -128,4 +128,23 @@ PREGUNTAS TRAMPA DE TRIBUNAL (UNIDAD 1)
   Encapsulamiento = empaquetar atributos y métodos juntos en la clase.
   Ocultamiento = restringir el acceso directo (private) exponiendo solo una
   interfaz controlada para que nadie corrompa el estado interno.
+
+===============================================================================
+PREGUNTAS REALES DE FINAL (UNIDAD 1)
+===============================================================================
+1) "¿Qué es el encapsulamiento y qué es el ocultamiento?"
+   - El encapsulamiento agrupa atributos y métodos en una sola unidad (la clase).
+     El ocultamiento restringe el acceso directo al estado interno (mediante
+     private, protected) para exponer solo una interfaz pública controlada,
+     logrando que las clases externas usen el objeto sin conocer su
+     implementación interna. (Enganchar enseguida con CuentaBancaria/extraer()
+     o Circulo con private double r).
+
+2) "¿Cuál es la diferencia entre sobrecarga y sobreescritura?"
+   - La sobrecarga (overloading) es polimorfismo estático (se resuelve en
+     compilación) y consiste en varios métodos o constructores con el mismo
+     nombre pero distinta firma de parámetros dentro de una clase.
+   - La sobreescritura (overriding) es polimorfismo dinámico (se resuelve en
+     ejecución por enlace dinámico) y ocurre cuando una subclase redefine un
+     método heredado de su superclase manteniendo la misma firma.
 */

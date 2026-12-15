@@ -104,4 +104,53 @@ PREGUNTAS TRAMPA DE TRIBUNAL (UNIDAD 4)
   miFilter p (x:xs)
       | p x       = x : miFilter p xs
       | otherwise = miFilter p xs
+
+===============================================================================
+PREGUNTAS REALES DE FINAL (UNIDAD 4)
+===============================================================================
+1) "¿Qué son las funciones de orden superior? Explique una."
+   - Son funciones que cumplen al menos una de dos condiciones: reciben una o
+     más funciones como argumento, o devuelven una función como resultado (en
+     Haskell las funciones son ciudadanos de primera clase).
+   - Ej.: map :: (a -> b) -> [a] -> [b]. Recibe una función de transformación y
+     una lista, y devuelve una lista nueva aplicando esa función a cada elemento
+     (ej. map (*2) [1,2,3] ==> [2,4,6]).
+
+2) "¿Qué es el Pattern Matching (Encaje de Patrones)?"
+   - Es un mecanismo que permite evaluar la forma o estructura de un argumento
+     para elegir qué ecuación de una función ejecutar, permitiendo al mismo
+     tiempo desarmar datos compuestos en sus partes (como cabeza y cola con
+     (x:xs) o los componentes de una tupla con (x, y)). Se evalúa de arriba
+     hacia abajo y de izquierda a derecha.
+
+3) "¿Qué es la Currificación (Currying)?"
+   - Es el principio según el cual en Haskell todas las funciones reciben
+     exactamente un único argumento. Cuando una función parece recibir varios
+     parámetros (suma :: Int -> Int -> Int), en realidad tiene tipo
+     Int -> (Int -> Int): recibe el primero y devuelve una nueva función que
+     queda esperando el segundo. Esto hace posible la aplicación parcial de
+     forma natural (ej. esPar = multiploDe 2).
+
+4) "¿Qué es la Evaluación Perezosa (Lazy Evaluation) frente a la Ansiosa?"
+   - La evaluación ansiosa (Java, C) evalúa todos los argumentos antes de
+     invocar a la función. La evaluación perezosa (Haskell) aplica primero la
+     definición de la función y no evalúa ninguna expresión hasta que sea
+     estrictamente necesario para producir el resultado.
+   - Ej. con estructuras infinitas: naturales = [1..] y take 5 naturales
+     devuelve [1,2,3,4,5] porque solo evalúa los 5 elementos pedidos; en un
+     lenguaje ansioso intentar construir la lista infinita colapsaría.
+
+5) "Escriba una función recursiva usando sintaxis de listas y explique
+   Pattern Matching y Currificación sobre ella."
+     length' :: [a] -> Int
+     length' []     = 0
+     length' (_:xs) = 1 + length' xs
+   - Pattern Matching: inspecciona la estructura de la lista en orden. Si
+     coincide con [] (lista vacía) ejecuta el caso base y devuelve 0. Si
+     coincide con (_:xs) (al menos 1 elemento), descarta la cabeza con el patrón
+     subrayado '_' y extrae la cola 'xs' para la llamada recursiva.
+   - Currificación: el operador (+) es en realidad una función currificada de
+     tipo Int -> (Int -> Int). En 1 + length' xs, primero se aplica (+) al 1,
+     lo que devuelve una nueva función a la espera del segundo entero (el que
+     retorne length' xs) para completar la suma.
 -}

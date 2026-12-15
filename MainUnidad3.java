@@ -124,4 +124,42 @@ PREGUNTAS TRAMPA DE TRIBUNAL (UNIDAD 3)
 - ¿Qué hago si agrego un botón nuevo en tiempo de ejecución?
   Llamar a revalidate() y repaint() sobre el contenedor para recalcular el
   layout y redibujar la interfaz.
+
+===============================================================================
+PREGUNTAS REALES DE FINAL (UNIDAD 3)
+===============================================================================
+1) "¿Cuál es la diferencia entre un Component y un Container?"
+   - Un Component (componente) es un elemento gráfico individual con el que el
+     usuario interactúa en pantalla (Button, Label, TextField).
+   - Un Container (contenedor) es un tipo especial de Component (hereda de él)
+     que tiene la capacidad de agrupar y contener otros componentes e incluso
+     otros contenedores en su interior (Frame, Panel, Dialog).
+
+2) "¿Qué es un LayoutManager y para qué sirve?"
+   - Es un administrador de diseño asociado a un contenedor que define
+     automáticamente cómo se organizan, ubican y dimensionan los componentes que
+     contiene. Sirve para evitar el posicionamiento absoluto píxel por píxel
+     (setLayout(null)), logrando interfaces portables que se adaptan a distintos
+     tamaños de ventana y sistemas operativos (FlowLayout, BorderLayout,
+     GridLayout, CardLayout).
+
+3) "¿Qué diferencia hay entre implementar un Listener y extender un Adapter?
+   (Pregunta trampa)"
+   - Los Listener (WindowListener, MouseListener) son INTERFACES: por contrato
+     de Java te obligan a sobreescribir todos sus métodos aunque solo necesites
+     uno, llenando la clase de métodos vacíos (ej. 6 vacíos en WindowListener).
+   - Los Adapter (WindowAdapter, MouseAdapter) son CLASES ABSTRACTAS que ya
+     implementan el Listener con todos sus métodos vacíos; al heredarlas con
+     extends podés sobreescribir solamente el método que necesitás.
+
+4) "¿Cuáles son las formas de implementar el manejo de un evento en Java?"
+   1. Clase externa (normal): separada, útil si se reutiliza en varios controles
+      (usa e.getSource() para identificar quién disparó el evento).
+   2. Clase interna (miembro o static): dentro de la clase ventana para mejorar
+      encapsulación y (si es miembro) acceder directo a sus atributos.
+   3. Clase interna local: declarada dentro de un método o constructor.
+   4. Clase interna anónima: se define e instancia en una sola expresión en
+      addXxxListener(...), sin nombre.
+   5. Expresión Lambda (Java 8+): la más concisa, aplicable cuando la interfaz
+      listener tiene un único método abstracto (como ActionListener).
 */
